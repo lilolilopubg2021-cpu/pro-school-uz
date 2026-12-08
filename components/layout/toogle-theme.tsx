@@ -1,27 +1,23 @@
+"use client";
 import { useTheme } from "next-themes";
 import { Button } from "../ui/button";
 import { Moon, Sun } from "lucide-react";
 
 export const ToggleTheme = () => {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+
   return (
     <Button
-      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-      size="sm"
-      variant="ghost"
-      className="w-full justify-start"
+      type="button"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      size="icon"
+      variant="outline"
+      className="w-10 h-10 rounded-lg shrink-0 bg-background"
+      aria-label="Mavzuni almashtirish"
     >
-      <div className="flex gap-2 dark:hidden">
-        <Moon className="size-5" />
-        <span className="block lg:hidden"> Escuro </span>
-      </div>
-
-      <div className="dark:flex gap-2 hidden">
-        <Sun className="size-5" />
-        <span className="block lg:hidden">Claro</span>
-      </div>
-
-      <span className="sr-only">Trocar de tema</span>
+      <Moon className="w-4 h-4 block dark:hidden" aria-hidden="true" />
+      <Sun className="w-4 h-4 hidden dark:block" aria-hidden="true" />
+      <span className="sr-only">Mavzuni almashtirish</span>
     </Button>
   );
 };

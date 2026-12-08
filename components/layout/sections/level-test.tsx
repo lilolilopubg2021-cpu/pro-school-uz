@@ -84,22 +84,22 @@ export const LevelTestSection = () => {
   };
 
   return (
-    <section id="test" className="py-14 sm:py-20 bg-secondary/50 border-y">
+    <section id="test" className="py-10 sm:py-16 lg:py-20 bg-secondary/50 border-y">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <div className="text-xs font-bold uppercase tracking-wider text-primary dark:text-rose-400 mb-2">
+        <div className="mb-6 sm:mb-8">
+          <div className="text-xs font-bold uppercase tracking-wider text-primary dark:text-rose-400 mb-1.5">
             {copy.testLabel}
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold">{copy.testHeading}</h2>
-          <p className="text-muted-foreground text-sm sm:text-base mt-2 max-w-2xl">{copy.testSub}</p>
+          <p className="text-muted-foreground text-sm sm:text-base mt-1.5 max-w-2xl">{copy.testSub}</p>
         </div>
 
-        <div className="rounded-2xl border bg-card p-5 sm:p-8 shadow-sm space-y-6">
-          <div className="flex flex-wrap gap-2">
+        <div className="rounded-2xl border bg-card p-4 sm:p-8 shadow-sm space-y-5 sm:space-y-6">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
             <Button
               type="button"
               variant={subject === "english" ? "default" : "outline"}
-              className="h-11 rounded-lg px-4"
+              className="h-auto min-h-[44px] py-2 px-3 sm:px-4 rounded-lg text-xs sm:text-sm whitespace-normal text-center leading-tight"
               onClick={() => switchSubject("english")}
             >
               {copy.testSwitchEng}
@@ -107,7 +107,7 @@ export const LevelTestSection = () => {
             <Button
               type="button"
               variant={subject === "math" ? "default" : "outline"}
-              className="h-11 rounded-lg px-4"
+              className="h-auto min-h-[44px] py-2 px-3 sm:px-4 rounded-lg text-xs sm:text-sm whitespace-normal text-center leading-tight"
               onClick={() => switchSubject("math")}
             >
               {copy.testSwitchMath}
@@ -115,7 +115,7 @@ export const LevelTestSection = () => {
           </div>
 
           {!finished ? (
-            <div className="space-y-5">
+            <div className="space-y-4 sm:space-y-5">
               <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
                 <span>
                   {lang === "ru" ? `Вопрос ${step + 1} из ${questions.length}` : `Savol ${step + 1} / ${questions.length}`}
@@ -129,11 +129,11 @@ export const LevelTestSection = () => {
                 />
               </div>
 
-              <h3 className="text-lg sm:text-xl font-bold pt-1 animate-quiz-pop" key={`${subject}-${step}`}>
+              <h3 className="text-base sm:text-xl font-bold pt-1 animate-quiz-pop" key={`${subject}-${step}`}>
                 {currentQ.q}
               </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                 {currentQ.options.map((opt, idx) => {
                   let btnStyle = "bg-background hover:border-primary text-foreground";
                   let animClass = "";
@@ -156,7 +156,7 @@ export const LevelTestSection = () => {
                       type="button"
                       disabled={isAnswered}
                       onClick={() => handleSelectOption(idx)}
-                      className={`h-12 px-4 rounded-xl border text-base font-semibold flex items-center justify-between transition-all ${btnStyle} ${animClass}`}
+                      className={`min-h-[48px] h-auto py-2.5 px-4 rounded-xl border text-sm sm:text-base font-semibold flex items-center justify-between gap-2 text-left transition-all ${btnStyle} ${animClass}`}
                     >
                       <span>{opt}</span>
                       {isAnswered && idx === currentQ.correct && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
@@ -168,7 +168,7 @@ export const LevelTestSection = () => {
 
               {isAnswered && (
                 <div
-                  className={`p-4 rounded-xl border text-sm space-y-3 animate-quiz-pop ${
+                  className={`p-3.5 sm:p-4 rounded-xl border text-sm space-y-3 animate-quiz-pop ${
                     isCorrect
                       ? "bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-100"
                       : "bg-red-50 border-red-300 text-red-950 dark:bg-red-950/40 dark:border-red-800 dark:text-red-100"
@@ -195,16 +195,16 @@ export const LevelTestSection = () => {
             </div>
           ) : (
             <div className="space-y-4 animate-quiz-pop">
-              <div className="p-5 rounded-xl bg-secondary border">
+              <div className="p-4 sm:p-5 rounded-xl bg-secondary border">
                 <div className="text-sm text-muted-foreground">
                   {lang === "ru" ? "Ваш результат:" : "Sizning natijangiz:"}
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold mt-1">
+                <div className="text-xl sm:text-3xl font-extrabold mt-1">
                   {score} / {questions.length} ({getLevelLabel()})
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
                 <Button type="button" className="h-11 px-6 rounded-lg font-semibold" onClick={attachResultAndScroll}>
                   {copy.testAttach}
                 </Button>
