@@ -1,245 +1,325 @@
 "use client";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
-import { Building2, Clock, Mail, Phone } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { Check, Copy, ExternalLink, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useApp } from "@/lib/app-context";
+import { COURSES, UI_COPY } from "@/lib/proschool-data";
 
-const formSchema = z.object({
-  firstName: z.string().min(2).max(255),
-  lastName: z.string().min(2).max(255),
-  email: z.string().email(),
-  subject: z.string().min(2).max(255),
-  message: z.string(),
-});
+function formatUzLocalPhone(rawDigits: string): string {
+  const d = rawDigits.replace(/\D/g, "").slice(0, 9);
+  const p1 = d.slice(0, 2);
+  const p2 = d.slice(2, 5);
+  const p3 = d.slice(5, 7);
+  const p4 = d.slice(7, 9);
+  return [p1, p2, p3, p4].filter(Boolean).join("-");
+}
 
 export const ContactSection = () => {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      subject: "Web Development",
-      message: "",
-    },
-  });
+  const { lang, selectedCourseId, setSelectedCourseId, quizSummary, setQuizSummary } = useApp();
+  const copy = UI_COPY[lang];
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const { firstName, lastName, email, subject, message } = values;
-    console.log(values);
+  const [fullName, setFullName] = useState("");
+  const [phoneDigits, setPhoneDigits] = useState("");
+  const [groupLang, setGroupLang] = useState<"uz" | "ru">("uz");
+  const [note, setNote] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [resultInfo, setResultInfo] = useState<{ delivered: string; formatted: string } | null>(null);
+  const [copied, setCopied] = useState(false);
 
-    const mailToLink = `mailto:leomirandadev@gmail.com?subject=${subject}&body=Hello I am ${firstName} ${lastName}, my Email is ${email}. %0D%0A${message}`;
+  const selectedCourseObj = COURSES.find((c) => c.id === selectedCourseId) || COURSES[0];
+  const formattedLocal = formatUzLocalPhone(phoneDigits);
 
-    window.location.href = mailToLink;
-  }
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/\D/g, "");
+    const clean = raw.startsWith("998") && raw.length > 9 ? raw.slice(3, 12) : raw.slice(0, 9);
+    setPhoneDigits(clean);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    setResultInfo(null);
+
+    if (fullName.trim().length < 2) {
+      setErrorMsg(lang === "ru" ? "Введите имя." : "Iltimos, ismni kiriting.");
+      return;
+    }
+    if (phoneDigits.length !== 9) {
+      setErrorMsg(
+        lang === "ru"
+          ? "Введите 9 цифр номера после +998 (например: 95-105-77-84)."
+          : "Telefon raqamining 9 ta raqamini kiriting (masalan: 95-105-77-84)."
+      );
+      return;
+    }
+
+    const fullPhone = `+998 ${formattedLocal}`;
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          phone: fullPhone,
+          course: selectedCourseObj.title[lang],
+          groupLang: groupLang === "uz" ? copy.langUz : copy.langRu,
+          quizResult: quizSummary,
+          note: note.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setErrorMsg(data.error || "Xatolik yuz berdi.");
+      } else {
+        setResultInfo({ delivered: data.delivered, formatted: data.formatted });
+        setFullName("");
+        setPhoneDigits("");
+        setNote("");
+      }
+    } catch {
+      setErrorMsg(lang === "ru" ? "Ошибка сети. Позвоните нам напрямую." : "Tarmoq xatosi. Qo'ng'iroq qilib bog'laning.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCopy = async () => {
+    if (!resultInfo) return;
+    await navigator.clipboard.writeText(resultInfo.formatted);
+    setCopied(true);
+  };
 
   return (
-    <section id="contact" className="container py-24 sm:py-32">
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div>
-          <div className="mb-4">
-            <h2 className="text-lg text-primary mb-2 tracking-wider">
-              Contact
-            </h2>
-
-            <h2 className="text-3xl md:text-4xl font-bold">Connect With Us</h2>
+    <section id="aloqa" className="py-14 sm:py-20 bg-notebook-grid border-t">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="lg:col-span-5 space-y-5">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-primary dark:text-rose-400 mb-2">
+              {copy.contactLabel}
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold mb-2">{copy.contactHeading}</h2>
+            <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">{copy.contactSub}</p>
           </div>
-          <p className="mb-8 text-muted-foreground lg:w-5/6">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptatum
-            ipsam sint enim exercitationem ex autem corrupti quas tenetur
-          </p>
 
-          <div className="flex flex-col gap-4">
-            <div>
-              <div className="flex gap-2 mb-1">
-                <Building2 />
-                <div className="font-bold">Find us</div>
-              </div>
-
-              <div>742 Evergreen Terrace, Springfield, IL 62704</div>
-            </div>
-
-            <div>
-              <div className="flex gap-2 mb-1">
-                <Phone />
-                <div className="font-bold">Call us</div>
-              </div>
-
-              <div>+1 (619) 123-4567</div>
-            </div>
-
-            <div>
-              <div className="flex gap-2 mb-1">
-                <Mail />
-                <div className="font-bold">Mail US</div>
-              </div>
-
-              <div>leomirandadev@gmail.com</div>
-            </div>
-
-            <div>
-              <div className="flex gap-2">
-                <Clock />
-                <div className="font-bold">Visit us</div>
-              </div>
-
+          <div className="space-y-3">
+            <a
+              href="tel:+998770306030"
+              className="flex items-center gap-3.5 p-4 rounded-xl border bg-card hover:border-primary transition-colors min-h-[64px]"
+            >
+              <Phone className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
               <div>
-                <div>Monday - Friday</div>
-                <div>8AM - 4PM</div>
+                <div className="text-xs text-muted-foreground">Telefon</div>
+                <div className="font-bold text-base">+998 (77) 030-60-30</div>
               </div>
+            </a>
+
+            <div className="p-4 rounded-xl border bg-card space-y-3">
+              <div className="flex items-start gap-3.5">
+                <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <div className="font-bold text-sm sm:text-base">{copy.addressShort}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{copy.addressNote}</div>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Button asChild variant="outline" size="sm" className="h-10 rounded-lg">
+                  <a href="https://yandex.uz/maps/?text=Toshkent+Qorasuv+4A" target="_blank" rel="noreferrer">
+                    {copy.mapYandex}
+                    <ExternalLink className="w-3.5 h-3.5 ml-1.5" aria-hidden="true" />
+                  </a>
+                </Button>
+                <Button asChild variant="outline" size="sm" className="h-10 rounded-lg">
+                  <a href="https://maps.google.com/?q=Tashkent+Qorasuv+4A" target="_blank" rel="noreferrer">
+                    {copy.mapGoogle}
+                    <ExternalLink className="w-3.5 h-3.5 ml-1.5" aria-hidden="true" />
+                  </a>
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Button asChild variant="outline" className="h-11 rounded-xl bg-card">
+                <a href="https://t.me/proschooluz" target="_blank" rel="noreferrer">
+                  <MessageCircle className="w-4 h-4 mr-2 text-primary" aria-hidden="true" />
+                  Telegram
+                </a>
+              </Button>
+              <Button asChild variant="outline" className="h-11 rounded-xl bg-card">
+                <a href="https://instagram.com/pro_school_uz" target="_blank" rel="noreferrer">
+                  Instagram
+                  <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-60" aria-hidden="true" />
+                </a>
+              </Button>
             </div>
           </div>
         </div>
 
-        <Card className="bg-muted/60 dark:bg-card">
-          <CardHeader className="text-primary text-2xl"> </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="grid w-full gap-4"
-              >
-                <div className="flex flex-col md:!flex-row gap-8">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem className="w-full">
-                        <FormLabel>First Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Leopoldo" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem className="w-full">
-                        <FormLabel>Last Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Miranda" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+        <div className="lg:col-span-7 rounded-2xl border bg-card p-5 sm:p-8 shadow-sm">
+          <h3 className="text-xl font-bold mb-5">{copy.formTitle}</h3>
 
-                <div className="flex flex-col gap-1.5">
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="email"
-                            placeholder="leomirandadev@gmail.com"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
+                {copy.formCourseLabel}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {COURSES.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={selectedCourseId === c.id}
+                    onClick={() => setSelectedCourseId(c.id)}
+                    className={`min-h-[44px] px-3.5 py-2 rounded-lg text-sm font-medium border transition-colors ${
+                      selectedCourseId === c.id
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background hover:border-primary text-foreground"
+                    }`}
+                  >
+                    {c.title[lang]}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <FormField
-                    control={form.control}
-                    name="subject"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Subject</FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select a subject" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="Web Development">
-                              Web Development
-                            </SelectItem>
-                            <SelectItem value="Mobile Development">
-                              Mobile Development
-                            </SelectItem>
-                            <SelectItem value="Figma Design">
-                              Figma Design
-                            </SelectItem>
-                            <SelectItem value="REST API">REST API</SelectItem>
-                            <SelectItem value="FullStack Project">
-                              FullStack Project
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
+                {copy.formLangLabel}
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  aria-pressed={groupLang === "uz"}
+                  onClick={() => setGroupLang("uz")}
+                  className={`min-h-[44px] px-4 rounded-lg text-sm font-semibold border transition-colors ${
+                    groupLang === "uz"
+                      ? "bg-foreground text-background border-foreground"
+                      : "bg-background hover:border-primary text-foreground"
+                  }`}
+                >
+                  {copy.langUz}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={groupLang === "ru"}
+                  onClick={() => setGroupLang("ru")}
+                  className={`min-h-[44px] px-4 rounded-lg text-sm font-semibold border transition-colors ${
+                    groupLang === "ru"
+                      ? "bg-foreground text-background border-foreground"
+                      : "bg-background hover:border-primary text-foreground"
+                  }`}
+                >
+                  {copy.langRu}
+                </button>
+              </div>
+            </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <FormField
-                    control={form.control}
-                    name="message"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Message</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            rows={5}
-                            placeholder="Your message..."
-                            className="resize-none"
-                            {...field}
-                          />
-                        </FormControl>
+            {quizSummary && (
+              <div className="p-3 rounded-lg bg-secondary border flex items-center justify-between gap-2 text-sm">
+                <span>
+                  {lang === "ru" ? "Тест:" : "Test natijasi:"} <strong>{quizSummary}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuizSummary("")}
+                  className="text-xs font-semibold text-primary hover:underline px-2 py-1"
+                >
+                  {lang === "ru" ? "Убрать" : "O'chirish"}
+                </button>
+              </div>
+            )}
 
-                        <FormMessage />
-                      </FormItem>
-                    )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-medium block mb-1.5" htmlFor="ps-name">
+                  {copy.nameLabel}
+                </label>
+                <Input
+                  id="ps-name"
+                  className="h-11 rounded-lg bg-background"
+                  placeholder={copy.namePlaceholder}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className="text-sm font-medium block mb-1.5" htmlFor="ps-phone">
+                  {copy.phoneLabel}
+                </label>
+                <div className="flex h-11 rounded-lg border border-input bg-background overflow-hidden focus-within:ring-2 focus-within:ring-ring">
+                  <span className="inline-flex items-center px-3.5 bg-muted border-r text-sm font-bold text-foreground select-none shrink-0">
+                    +998
+                  </span>
+                  <input
+                    id="ps-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="95-105-77-84"
+                    value={formattedLocal}
+                    onChange={handlePhoneChange}
+                    className="w-full px-3 text-sm bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
                   />
                 </div>
+              </div>
+            </div>
 
-                <Button className="mt-4">Send message</Button>
-              </form>
-            </Form>
-          </CardContent>
+            <div>
+              <label className="text-sm font-medium block mb-1.5" htmlFor="ps-note">
+                {copy.noteLabel}
+              </label>
+              <Textarea
+                id="ps-note"
+                rows={2}
+                className="rounded-lg resize-none bg-background"
+                placeholder={copy.notePlaceholder}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </div>
 
-          <CardFooter></CardFooter>
-        </Card>
-      </section>
+            {errorMsg && (
+              <p role="alert" className="text-sm text-destructive font-semibold">
+                {errorMsg}
+              </p>
+            )}
+
+            <Button type="submit" disabled={loading} className="w-full h-12 rounded-lg text-base font-bold">
+              {loading ? copy.submittingBtn : copy.submitBtn}
+            </Button>
+
+            {resultInfo && (
+              <div className="p-4 rounded-xl border bg-secondary/50 space-y-3 text-sm">
+                <div className="font-bold text-foreground">
+                  {resultInfo.delivered === "telegram"
+                    ? lang === "ru"
+                      ? "Заявка отправлена в Telegram!"
+                      : "Arizangiz Telegram botga yuborildi!"
+                    : lang === "ru"
+                    ? "Заявка сформирована (бот пока не подключен):"
+                    : "Arizangiz tayyor (bot kalitlari Vercel ga qo'yilgach avtomat boradi):"}
+                </div>
+                <pre className="whitespace-pre-wrap text-xs text-muted-foreground font-sans">
+                  {resultInfo.formatted}
+                </pre>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" size="sm" variant="outline" className="h-10 rounded-lg" onClick={handleCopy}>
+                    {copied ? <Check className="w-4 h-4 mr-1.5" aria-hidden="true" /> : <Copy className="w-4 h-4 mr-1.5" aria-hidden="true" />}
+                    {copied ? "Nusxalandi" : "Nusxalash"}
+                  </Button>
+                  <Button asChild size="sm" className="h-10 rounded-lg">
+                    <a href="tel:+998770306030">{copy.ctaCall}</a>
+                  </Button>
+                </div>
+              </div>
+            )}
+          </form>
+        </div>
+      </div>
     </section>
   );
 };

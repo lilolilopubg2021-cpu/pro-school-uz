@@ -1,188 +1,159 @@
 "use client";
-import { ChevronsDown, Github, Menu } from "lucide-react";
+import { Menu, Phone } from "lucide-react";
 import React from "react";
-import {
-  Sheet,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "../ui/sheet";
-import { Separator } from "../ui/separator";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "../ui/navigation-menu";
-import { Button } from "../ui/button";
 import Link from "next/link";
-import Image from "next/image";
+import { Button } from "../ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../ui/sheet";
 import { ToggleTheme } from "./toogle-theme";
+import { useApp } from "@/lib/app-context";
+import { UI_COPY } from "@/lib/proschool-data";
 
-interface RouteProps {
-  href: string;
-  label: string;
-}
+export const ProSchoolLogo = ({ size = "md" }: { size?: "sm" | "md" }) => {
+  const iconSize = size === "sm" ? "w-8 h-8" : "w-10 h-10";
+  const textSize = size === "sm" ? "text-base" : "text-lg";
 
-interface FeatureProps {
-  title: string;
-  description: string;
-}
-
-const routeList: RouteProps[] = [
-  {
-    href: "#testimonials",
-    label: "Testimonials",
-  },
-  {
-    href: "#team",
-    label: "Team",
-  },
-  {
-    href: "#contact",
-    label: "Contact",
-  },
-  {
-    href: "#faq",
-    label: "FAQ",
-  },
-];
-
-const featureList: FeatureProps[] = [
-  {
-    title: "Showcase Your Value ",
-    description: "Highlight how your product solves user problems.",
-  },
-  {
-    title: "Build Trust",
-    description:
-      "Leverages social proof elements to establish trust and credibility.",
-  },
-  {
-    title: "Capture Leads",
-    description:
-      "Make your lead capture form visually appealing and strategically.",
-  },
-];
+  return (
+    <span className="inline-flex items-center gap-2.5 select-none">
+      <svg viewBox="0 0 40 40" className={`${iconSize} shrink-0`} fill="none" aria-hidden="true">
+        <circle cx="20" cy="20" r="20" fill="#D83B54" />
+        <path
+          d="M20 7.4L10.4 11.2V19.6C10.4 25.6 14.5 30.6 20 32.6C25.5 30.6 29.6 25.6 29.6 19.6V11.2L20 7.4Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M15.8 13.7H21.2C23.8 13.7 25.4 15.2 25.4 17.5C25.4 19.8 23.8 21.3 21.2 21.3H18.5V26.2H15.8V13.7ZM18.5 16V19H20.8C22 19 22.7 18.4 22.7 17.5C22.7 16.6 22 16 20.8 16H18.5Z"
+          fill="#D83B54"
+        />
+      </svg>
+      <span className="flex flex-col leading-none">
+        <span className={`font-extrabold tracking-tight ${textSize}`}>Pro School</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mt-0.5">
+          Dvorets
+        </span>
+      </span>
+    </span>
+  );
+};
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = React.useState(false);
+  const { lang, setLang } = useApp();
+  const copy = UI_COPY[lang];
+
+  const navItems = [
+    { href: "#kurslar", label: copy.nav.courses },
+    { href: "#test", label: copy.nav.test },
+    { href: "#yondashuv", label: copy.nav.approach },
+    { href: "#aloqa", label: copy.nav.contact },
+  ];
+
   return (
-    <header className="shadow-inner bg-opacity-15 w-[90%] md:w-[70%] lg:w-[75%] lg:max-w-screen-xl top-5 mx-auto sticky border border-secondary z-40 rounded-2xl flex justify-between items-center p-2 bg-card">
-      <Link href="/" className="font-bold text-lg flex items-center">
-        <ChevronsDown className="bg-gradient-to-tr border-secondary from-primary via-primary/70 to-primary rounded-lg w-9 h-9 mr-2 border text-white" />
-        Shadcn
-      </Link>
-      {/* <!-- Mobile --> */}
-      <div className="flex items-center lg:hidden">
-        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-          <SheetTrigger asChild>
-            <Menu
-              onClick={() => setIsOpen(!isOpen)}
-              className="cursor-pointer lg:hidden"
-            />
-          </SheetTrigger>
+    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <Link href="/" className="shrink-0" aria-label="Pro School bosh sahifa">
+          <ProSchoolLogo />
+        </Link>
 
-          <SheetContent
-            side="left"
-            className="flex flex-col justify-between rounded-tr-2xl rounded-br-2xl bg-card border-secondary"
+        <nav className="hidden md:flex items-center gap-6" aria-label="Asosiy menyu">
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden md:flex items-center gap-2.5">
+          <div className="inline-flex rounded-lg border bg-muted p-0.5" role="group" aria-label="Til tanlash">
+            <button
+              type="button"
+              onClick={() => setLang("uz")}
+              aria-pressed={lang === "uz"}
+              className={`px-2.5 py-1.5 text-xs font-bold rounded-md transition-colors ${
+                lang === "uz" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              O&apos;Z
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("ru")}
+              aria-pressed={lang === "ru"}
+              className={`px-2.5 py-1.5 text-xs font-bold rounded-md transition-colors ${
+                lang === "ru" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              RU
+            </button>
+          </div>
+          <ToggleTheme />
+          <Button asChild className="h-10 px-5 rounded-lg font-semibold">
+            <Link href="#aloqa">{copy.ctaEnroll}</Link>
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={() => setLang(lang === "uz" ? "ru" : "uz")}
+            className="h-11 px-3 rounded-lg border text-xs font-bold bg-background"
+            aria-label="Tilni almashtirish"
           >
-            <div>
-              <SheetHeader className="mb-4 ml-4">
-                <SheetTitle className="flex items-center">
-                  <Link href="/" className="flex items-center">
-                    <ChevronsDown className="bg-gradient-to-tr border-secondary from-primary via-primary/70 to-primary rounded-lg w-9 h-9 mr-2 border text-white" />
-                    Shadcn
-                  </Link>
-                </SheetTitle>
-              </SheetHeader>
-
-              <div className="flex flex-col gap-2">
-                {routeList.map(({ href, label }) => (
-                  <Button
-                    key={href}
-                    onClick={() => setIsOpen(false)}
-                    asChild
-                    variant="ghost"
-                    className="justify-start text-base"
-                  >
-                    <Link href={href}>{label}</Link>
+            {lang === "uz" ? "RU" : "O'Z"}
+          </button>
+          <ToggleTheme />
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" className="w-11 h-11 rounded-lg" aria-label="Menyuni ochish">
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[290px] flex flex-col justify-between">
+              <div>
+                <SheetHeader className="mb-6 text-left">
+                  <SheetTitle>
+                    <ProSchoolLogo size="sm" />
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="flex flex-col gap-1.5">
+                  {navItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setIsOpen(false)}
+                      className="flex items-center h-11 px-3 rounded-lg text-base font-medium hover:bg-muted transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                  <Button asChild className="mt-4 h-11 rounded-lg font-semibold" onClick={() => setIsOpen(false)}>
+                    <Link href="#aloqa">{copy.ctaEnroll}</Link>
                   </Button>
-                ))}
+                </div>
               </div>
-            </div>
-
-            <SheetFooter className="flex-col sm:flex-col justify-start items-start">
-              <Separator className="mb-2" />
-
-              <ToggleTheme />
-            </SheetFooter>
-          </SheetContent>
-        </Sheet>
+              <div className="text-sm text-muted-foreground border-t pt-4 space-y-1">
+                <div>{copy.addressShort}</div>
+                <a href="tel:+998770306030" className="font-bold text-foreground block pt-1">
+                  +998 (77) 030-60-30
+                </a>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
 
-      {/* <!-- Desktop --> */}
-      <NavigationMenu className="hidden lg:block mx-auto">
-        <NavigationMenuList>
-          <NavigationMenuItem>
-            <NavigationMenuTrigger className="bg-card text-base">
-              Features
-            </NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <div className="grid w-[600px] grid-cols-2 gap-5 p-4">
-                <Image
-                  src="https://avatars.githubusercontent.com/u/75042455?v=4"
-                  alt="RadixLogo"
-                  className="h-full w-full rounded-md object-cover"
-                  width={600}
-                  height={600}
-                />
-                <ul className="flex flex-col gap-2">
-                  {featureList.map(({ title, description }) => (
-                    <li
-                      key={title}
-                      className="rounded-md p-3 text-sm hover:bg-muted"
-                    >
-                      <p className="mb-1 font-semibold leading-none text-foreground">
-                        {title}
-                      </p>
-                      <p className="line-clamp-2 text-muted-foreground">
-                        {description}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
-
-          <NavigationMenuItem>
-            {routeList.map(({ href, label }) => (
-              <NavigationMenuLink key={href} asChild>
-                <Link href={href} className="text-base px-2">
-                  {label}
-                </Link>
-              </NavigationMenuLink>
-            ))}
-          </NavigationMenuItem>
-        </NavigationMenuList>
-      </NavigationMenu>
-
-      <div className="hidden lg:flex">
-        <ToggleTheme />
-
-        <Button asChild size="sm" variant="ghost" aria-label="View on GitHub">
-          <Link
-            aria-label="View on GitHub"
-            href="https://github.com/nobruf/shadcn-landing-page.git"
-            target="_blank"
-          >
-            <Github className="size-5" />
-          </Link>
+      <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t bg-background/95 backdrop-blur-sm px-3 py-2 grid grid-cols-2 gap-2.5">
+        <Button asChild variant="outline" className="w-full h-11 rounded-lg font-semibold">
+          <a href="tel:+998770306030">
+            <Phone className="w-4 h-4 mr-2 text-primary" aria-hidden="true" />
+            {copy.ctaCall}
+          </a>
+        </Button>
+        <Button asChild className="w-full h-11 rounded-lg font-semibold">
+          <Link href="#aloqa">{copy.ctaEnroll}</Link>
         </Button>
       </div>
     </header>

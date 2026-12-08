@@ -1,75 +1,96 @@
 "use client";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
-import { useTheme } from "next-themes";
-import Image from "next/image";
+import { MapPin, Phone } from "lucide-react";
 import Link from "next/link";
+import { useApp } from "@/lib/app-context";
+import { COURSES, UI_COPY } from "@/lib/proschool-data";
+
+const quickIds = ["english", "math", "pochemuchka", "arabic"];
 
 export const HeroSection = () => {
-  const { theme } = useTheme();
+  const { lang, setSelectedCourseId } = useApp();
+  const copy = UI_COPY[lang];
+
+  const quickCourses = COURSES.filter((c) => quickIds.includes(c.id));
+
+  const jumpToCourse = (courseId: string) => {
+    setSelectedCourseId(courseId);
+    const el = document.getElementById("aloqa");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
-    <section className="container w-full">
-      <div className="grid place-items-center lg:max-w-screen-xl gap-8 mx-auto py-20 md:py-32">
-        <div className="text-center space-y-8">
-          <Badge variant="outline" className="text-sm py-2">
-            <span className="mr-2 text-primary">
-              <Badge>New</Badge>
-            </span>
-            <span> Design is out now! </span>
-          </Badge>
-
-          <div className="max-w-screen-md mx-auto text-center text-4xl md:text-6xl font-bold">
-            <h1>
-              Experience the
-              <span className="text-transparent px-2 bg-gradient-to-r from-[#D247BF] to-primary bg-clip-text">
-                Shadcn
-              </span>
-              landing page
-            </h1>
-          </div>
-
-          <p className="max-w-screen-sm mx-auto text-xl text-muted-foreground">
-            {`We're more than just a tool, we're a community of passionate
-            creators. Get access to exclusive resources, tutorials, and support.`}
+    <section className="relative bg-notebook-grid border-b py-10 sm:py-14 lg:py-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <MapPin className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+            <span>{copy.addressShort}</span>
           </p>
 
-          <div className="space-y-4 md:space-y-0 md:space-x-4">
-            <Button className="w-5/6 md:w-1/4 font-bold group/arrow">
-              Get Started
-              <ArrowRight className="size-5 ml-2 group-hover/arrow:translate-x-1 transition-transform" />
-            </Button>
+          <h1 className="text-[clamp(2rem,4.4vw,3.5rem)] font-extrabold tracking-tight leading-[1.1] text-foreground">
+            {copy.heroTitleBefore}{" "}
+            <span className="text-primary dark:text-rose-400">Pro School</span>{" "}
+            {copy.heroTitleAfter}
+          </h1>
 
-            <Button
-              asChild
-              variant="secondary"
-              className="w-5/6 md:w-1/4 font-bold"
-            >
-              <Link
-                href="https://github.com/nobruf/shadcn-landing-page.git"
-                target="_blank"
-              >
-                Github respository
-              </Link>
+          <p className="text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed">
+            {copy.heroDesc}
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            <Button asChild size="lg" className="w-full sm:w-auto h-12 px-7 rounded-lg font-semibold text-base">
+              <Link href="#aloqa">{copy.heroBtnPrimary}</Link>
             </Button>
+            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto h-12 px-7 rounded-lg font-semibold text-base bg-background">
+              <Link href="#test">{copy.heroBtnSecondary}</Link>
+            </Button>
+          </div>
+
+          <div className="pt-4 border-t max-w-lg flex flex-wrap gap-x-8 gap-y-2 text-sm">
+            <div>
+              <strong className="font-bold text-foreground">7 ta kurs</strong>{" "}
+              <span className="text-muted-foreground">tillar va fanlar</span>
+            </div>
+            <div>
+              <strong className="font-bold text-foreground">O&apos;zbek &amp; Rus</strong>{" "}
+              <span className="text-muted-foreground">alohida guruhlar</span>
+            </div>
+            <a href="tel:+998770306030" className="font-semibold text-foreground hover:text-primary inline-flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+              (77) 030-60-30
+            </a>
           </div>
         </div>
 
-        <div className="relative group mt-14">
-          <div className="absolute top-2 lg:-top-8 left-1/2 transform -translate-x-1/2 w-[90%] mx-auto h-24 lg:h-80 bg-primary/50 rounded-full blur-3xl"></div>
-          <Image
-            width={1200}
-            height={1200}
-            className="w-full md:w-[1200px] mx-auto rounded-lg relative rouded-lg leading-none flex items-center border border-t-2 border-secondary  border-t-primary/30"
-            src={
-              theme === "light"
-                ? "/hero-image-light.jpeg"
-                : "/hero-image-dark.jpeg"
-            }
-            alt="dashboard"
-          />
+        <div className="lg:col-span-5">
+          <div className="rounded-2xl bg-primary text-primary-foreground p-6 sm:p-7 shadow-lg space-y-5">
+            <div>
+              <h2 className="text-2xl font-extrabold leading-tight">{copy.tracksTitle}</h2>
+              <p className="text-primary-foreground/90 text-sm mt-1.5">{copy.tracksHint}</p>
+            </div>
 
-          <div className="absolute bottom-0 left-0 w-full h-20 md:h-28 bg-gradient-to-b from-background/0 via-background/50 to-background rounded-lg"></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {quickCourses.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => jumpToCourse(c.id)}
+                  className="text-left bg-black/15 hover:bg-white hover:text-foreground rounded-xl p-3.5 min-h-[58px] transition-colors border border-white/20"
+                >
+                  <div className="text-xs opacity-90 font-medium">{c.tag[lang]}</div>
+                  <div className="font-bold text-base mt-0.5">{c.title[lang]}</div>
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-3 border-t border-white/25 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span>{copy.addressNote}</span>
+              <a href="https://t.me/proschooluz" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4">
+                @proschooluz
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
